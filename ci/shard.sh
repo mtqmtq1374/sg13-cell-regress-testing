@@ -20,6 +20,6 @@ ls -d j/*/ | sort | awk -v s="$S" -v n="$N" 'NR%n==s' > mine
 run1() { d="$1"; cp si "$d/.spiceinit"; (cd "$d" && timeout 20000 bash run.sh > log.txt 2>&1; echo $? > rc); }
 export -f run1
 xargs -a mine -P "$(nproc)" -I{} bash -c 'run1 {}' >/dev/null 2>&1 || true
-xargs -a mine tar -czf res.tgz
+xargs -a mine -I{} find {} -type f -size -300k ! -name "*.cir" ! -name ".spiceinit" ! -name "*.py" | tar -czf res.tgz -T -
 openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K -in res.tgz -out "$GITHUB_WORKSPACE/out.bin"
 rm -rf "$W"
