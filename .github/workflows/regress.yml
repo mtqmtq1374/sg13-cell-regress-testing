@@ -9,7 +9,7 @@ on:
         description: number of runners
         default: "8"
 permissions:
-  contents: read
+  contents: write
 jobs:
   plan:
     runs-on: ubuntu-24.04
@@ -46,8 +46,9 @@ jobs:
         env:
           K: ${{ secrets.K }}
         run: bash ci/shard.sh "bundles/${{ inputs.bundle }}" "${{ matrix.s }}" "${{ inputs.shards }}"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: r-${{ github.run_id }}-${{ matrix.s }}
-          path: out.bin
-          retention-days: 3
+      - name: store
+        run: |
+          b=r/${{ github.run_id }}-${{ matrix.s }}
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git checkout -q --orphan "$b"; git rm -rqf --cached . ; mkdir -p o; mv out.bin o/
+          git add o/out.bin; git commit -qm r; git push -q origin "$b"
