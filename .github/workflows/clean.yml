@@ -1,0 +1,17 @@
+name: clean
+on:
+  workflow_dispatch:
+    inputs:
+      prefix:
+        description: branch prefix to delete
+        required: true
+permissions:
+  contents: write
+jobs:
+  c:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          case "${{ inputs.prefix }}" in r/*) ;; *) exit 1;; esac
+          git ls-remote --heads origin "${{ inputs.prefix }}*" | awk '{print $2}' | sed 's#refs/heads/##' | xargs -r -n1 git push -q origin --delete
